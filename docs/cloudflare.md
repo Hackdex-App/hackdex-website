@@ -40,7 +40,7 @@ These are the only manual steps; everything else comes from the repository.
      - the Worker's runtime secrets, which are the same values Vercel has today:
        - required: `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY`, `S3_ENDPOINT`, `S3_USE_SSL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `PATCHES_BUCKET`, `COVERS_BUCKET`
        - optional: `S3_PORT`, `S3_REGION`, `PATCH_TOKEN_SECRET`, `PATCHES_DOWNLOAD_BASE_URL`, the `RESEND_*`/`EMAIL_*` values for email, and the `DISCORD_*` values for Discord
-   - **Variables:** the `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_DOMAIN`, `NEXT_PUBLIC_HACK_COVERS_DOMAIN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_DOWNLOADS_MILESTONE`)
+   - **Variables:** the `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_DOMAIN`, `NEXT_PUBLIC_HACK_COVERS_DOMAIN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_DOWNLOADS_MILESTONE`, and optionally `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, see [Analytics](#analytics))
 
    Values set at repository level apply to both environments unless an environment overrides them.
 4. Deploy staging (push to `main`, or **Actions → Deploy to Cloudflare Workers → Run workflow**), then production by publishing a release.
@@ -57,7 +57,15 @@ Deploy through the GitHub workflow, not from a laptop. OpenNext bakes `.env`, `.
 
 To try the Worker locally against your `.env.local`, run `npm run cf:preview`. It serves on http://localhost:8787.
 
+## Analytics
+
+Vercel and Cloudflare deployments can run side by side, each reporting to its own analytics (`src/components/SiteAnalytics.tsx`). Vercel keeps Vercel Analytics without any change. The Cloudflare build gets `NEXT_PUBLIC_HOSTING=cloudflare` from the deploy workflow, which drops Vercel Analytics there and uses Cloudflare Web Analytics instead:
+
+1. Cloudflare dashboard → Web Analytics → Add a site, using the hostname the environment is served on. Choose the **manual** JS snippet setup, not automatic: the app adds the beacon itself, and a page must have only one.
+2. Copy the token from the snippet and set it as the variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` in that GitHub Environment. The next deploy adds the beacon.
+
+The Vercel history stays in Vercel. Once the site has moved, `@vercel/analytics` can be removed.
+
 ## Known gaps
 
 - **Next.js 15 is past end of support.** OpenNext refuses to build it without `--dangerouslyUseUnsupportedNextVersion`, which the `cf:*` scripts pass. Upgrading to Next 16 removes the flag, and is worth doing regardless of hosting.
-- **Vercel Analytics** (`@vercel/analytics` in `src/app/layout.tsx`) doesn't report from Cloudflare. Cloudflare Web Analytics is free and can be turned on for the domain.

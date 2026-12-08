@@ -54,6 +54,10 @@ jobs:
       NEXT_PUBLIC_HACK_COVERS_DOMAIN: ${{ vars.NEXT_PUBLIC_HACK_COVERS_DOMAIN }}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
       NEXT_PUBLIC_DOWNLOADS_MILESTONE: ${{ vars.NEXT_PUBLIC_DOWNLOADS_MILESTONE }}
+      # Swaps Vercel Analytics for Cloudflare Web Analytics (src/components/SiteAnalytics.tsx);
+      # the beacon only renders once the environment has its site token.
+      NEXT_PUBLIC_HOSTING: cloudflare
+      NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
