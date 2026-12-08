@@ -660,6 +660,21 @@ export type Database = {
         }
         Relationships: []
       }
+      site_notice: {
+        Row: {
+          id: boolean
+          message: string | null
+        }
+        Insert: {
+          id?: boolean
+          message?: string | null
+        }
+        Update: {
+          id?: boolean
+          message?: string | null
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           category: Database["public"]["Enums"]["Tag Categories"] | null

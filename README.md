@@ -76,6 +76,7 @@ S3_PORT=
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
 S3_USE_SSL=
+S3_REGION= # Optional, defaults to us-east-1 (accepted by R2 and MinIO)
 
 DISCORD_APPLICATION_ID=
 DISCORD_PUBLIC_KEY=
@@ -92,11 +93,16 @@ RESEND_API_KEY=
 RESEND_WEBHOOK_SECRET=
 RESEND_INBOUND_DOMAIN=
 RESEND_FROM=
+
+EMAIL_NOREPLY= # Sender for contact and approval emails; must be on a domain verified in Resend
+EMAIL_CONTACT= # Inbox that receives contact form messages
 ```
 
 Register Discord guild commands locally with `npm run discord:register`; in production, an admin can visit `/api/discord/register`.
 
 For creator service notices, see [Creator announcements](docs/announcements/README.md) for the reusable email template and preview, recipient preparation, test, and send commands. The announcement script requires Node 22.18 or newer.
+
+The banner at the top of every page comes from the one-row table `site_notice`: edit `message` in Supabase Studio (Table Editor), and clear it to hide the banner. Changes show up within a few minutes (the server refreshes it every minute, browsers cache it for up to five). While the site runs on Vercel, an empty row falls back to the old Edge Config value, so move that text into the table before the switch to Cloudflare.
 
 ### Supabase (local)
 
