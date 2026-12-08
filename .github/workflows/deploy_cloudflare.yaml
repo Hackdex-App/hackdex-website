@@ -74,10 +74,22 @@ jobs:
       # OpenNext fills the page cache (R2) and the tag table (D1) before that, so
       # they have to exist first. Creating only what's missing keeps this safe to rerun.
       - name: Create missing buckets and databases
+        # Only "bucket does not exist" (API code 10006) means create it. Any other failure, e.g. a
+        # bad token or a rate limit, stops the deploy with Cloudflare's message instead of
+        # trying to create a bucket that may well exist.
         run: |
+          set -o pipefail
           resources="$(node scripts/cloudflare-resources.mjs --env "$WRANGLER_ENV" --config "$WRANGLER_CONFIG")"
           for bucket in $(jq -r '.r2Buckets[]' <<<"$resources"); do
-            if npx wrangler r2 bucket info "$bucket" >/dev/null 2>&1; then echo "R2 bucket $bucket exists"; else npx wrangler r2 bucket create "$bucket"; fi
+            if info="$(npx wrangler r2 bucket info "$bucket" 2>&1)"; then
+              echo "R2 bucket $bucket exists"
+            elif grep -qF '[code: 10006]' <<<"$info"; then
+              npx wrangler r2 bucket create "$bucket"
+            else
+              echo "$info" >&2
+              echo "::error::Couldn't check R2 bucket $bucket; see the Cloudflare error above."
+              exit 1
+            fi
           done
           existing_dbs="$(npx wrangler d1 list --json | jq -r '.[].name')"
           for db in $(jq -r '.d1Databases[]' <<<"$resources"); do
