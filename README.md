@@ -22,7 +22,7 @@ Hackdex is a community hub for discovering and sharing Pokémon romhack patches.
 
 ## Tech stack
 
-- Next.js 15 (App Router), TypeScript, React 19, Tailwind CSS 4
+- Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4
 - Supabase (Postgres, Auth, Storage) for data, auth, and cover images
 - S3-compatible object storage (Minio locally or preferred provider) for patch files (`patches` bucket)
 - In-browser patching with RomPatcher.js and xdelta3 WASM; local persistence with IndexedDB and the File System Access API
@@ -53,7 +53,7 @@ Set up local Supabase for database, auth, and storage, and an S3-compatible buck
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20.9+
 - Docker and the Supabase CLI
 - An S3-compatible service (Minio locally, or a cloud provider like AWS S3 or Cloudflare R2)
 

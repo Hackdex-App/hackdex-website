@@ -65,7 +65,3 @@ Vercel and Cloudflare deployments can run side by side, each reporting to its ow
 2. Copy the token from the snippet and set it as the variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` in that GitHub Environment. The next deploy adds the beacon.
 
 The Vercel history stays in Vercel. Once the site has moved, `@vercel/analytics` can be removed.
-
-## Known gaps
-
-- **Next.js 15 is past end of support.** OpenNext refuses to build it without `--dangerouslyUseUnsupportedNextVersion`, which the `cf:*` scripts pass. Upgrading to Next 16 removes the flag, and is worth doing regardless of hosting.
