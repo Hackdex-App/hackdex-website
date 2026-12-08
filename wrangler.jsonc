@@ -24,11 +24,11 @@
   "images": {
     "binding": "IMAGES"
   },
-  // Smart Placement moves rendering next to Supabase once there's enough
-  // traffic. If the Supabase region is known, a fixed hint is more predictable:
-  // "placement": { "region": "aws:<supabase-region>" }
+  // Render next to Supabase (AWS us-east-2): every page makes several queries,
+  // so the round trips to the database matter more than the distance to the
+  // visitor. Inherited by both environments. Update it if Supabase moves.
   "placement": {
-    "mode": "smart"
+    "region": "aws:us-east-2"
   },
   "observability": {
     "enabled": true,

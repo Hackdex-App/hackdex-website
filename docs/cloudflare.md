@@ -5,8 +5,9 @@ The app can run on Cloudflare Workers through [OpenNext](https://opennext.js.org
 ## How it fits together
 
 - `npm run cf:build` runs `next build` and bundles the output into `.open-next/` (a Worker plus static assets).
-- Static files (`/_next/static`, `public/`) are served by Cloudflare's asset layer without running the Worker, and aren't billed per request. Their headers come from `public/_headers`, not `next.config.ts`.
+- Static files (`/_next/static`, `public/`) are served by Cloudflare's asset layer without running the Worker, and aren't billed per request. Their headers come from `public/_headers`, not `next.config.ts`, so security headers added in one belong in the other too.
 - ISR pages are stored in an R2 bucket, time-based revalidation runs through the `DOQueueHandler` Durable Object, and `revalidateTag`/`revalidatePath` timestamps go to a D1 database. See `open-next.config.ts` and `wrangler.jsonc`.
+- The Worker runs in AWS us-east-2, next to Supabase (`placement` in `wrangler.jsonc`), since each page queries the database several times. If Supabase ever moves, change the region there.
 - Each deploy populates the R2 cache and creates the D1 table (`opennextjs-cloudflare deploy`).
 
 ## Environments
