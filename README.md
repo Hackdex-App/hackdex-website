@@ -102,7 +102,7 @@ Register Discord guild commands locally with `npm run discord:register`; in prod
 
 For creator service notices, see [Creator announcements](docs/announcements/README.md) for the reusable email template and preview, recipient preparation, test, and send commands. The announcement script requires Node 22.18 or newer.
 
-The banner at the top of every page comes from the one-row table `site_notice`: edit `message` in Supabase Studio (Table Editor), and clear it to hide the banner. Changes show up within a few minutes (the server refreshes it every minute, browsers cache it for up to five). While the site runs on Vercel, an empty row falls back to the old Edge Config value, so move that text into the table before the switch to Cloudflare.
+The banner at the top of every page comes from the one-row table `site_notice`: edit `message` in Supabase Studio (Table Editor), and clear it to hide the banner. Changes show up within a few minutes (the server refreshes it every minute, browsers cache it for up to five).
 
 ### Supabase (local)
 

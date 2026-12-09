@@ -26,7 +26,6 @@
     "@supabase/supabase-js": "^2.74.0",
     "@types/serialize-javascript": "^5.0.4",
     "@vercel/analytics": "^1.6.1",
-    "@vercel/edge-config": "^1.4.3",
     "aws4fetch": "^1.0.20",
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
