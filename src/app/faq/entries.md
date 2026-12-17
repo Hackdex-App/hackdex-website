@@ -66,7 +66,9 @@ Hackdex is specifically focused on Pokémon ROM hack patches across different ge
 
 Hackdex is a labor of love for the Pokémon community. That means no ads or paid features. Romhack development can already be considered a gray area, so we don't want to compound any risks through monetization.
 
-The code is [fully open source](https://github.com/Hackdex-App/hackdex-website), so if you really want to support the project, feel free to contribute!
+Hosting does cost money, though. If you'd like to help cover it, see [Support Hackdex](/support). Contributions only pay hosting bills, and they never unlock patches, downloads, or features.
+
+The code is [fully open source](https://github.com/Hackdex-App/hackdex-website), so contributing code is another great way to help.
 
 ### Recommended emulators
 
