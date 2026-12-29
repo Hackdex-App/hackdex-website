@@ -35,7 +35,7 @@ export default function CensusBanner() {
             <p className="min-w-0 flex-1 text-pretty">
               Help{" "}
               <a href="https://github.com/rh-hideout/pokeemerald-expansion" target="_blank" rel="noopener noreferrer" className="group rounded-[4px]">
-                <code className="whitespace-nowrap rounded-[4px] bg-text/10 px-[5px] py-px font-mono text-[12.5px] transition-colors group-hover:bg-text/20">pokeemerald-expansion</code>
+                <code className="whitespace-nowrap rounded-[4px] bg-text/10 px-[5px] py-px font-mono text-[12.5px] underline decoration-current/45 underline-offset-3 transition-colors group-hover:bg-text/20 group-hover:decoration-current">pokeemerald-expansion</code>
               </a>{" "}
               learn more about users and players by filling out the{" "}
               <span className="whitespace-nowrap">

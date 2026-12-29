@@ -27,7 +27,7 @@ const SLIDE_MS = 240;
  * Phone-only menu for the pages the tab bar leaves out: Submit, account, FAQ,
  * Contact. The drawer slides in from the right under the header, so the
  * three-bar button stays in view and folds into its close X. Closes on
- * navigation, Escape, and scrim tap.
+ * navigation, Escape, and any tap outside the drawer and header.
  */
 export default function MobileMenu({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = React.useState(false);
@@ -58,6 +58,18 @@ export default function MobileMenu({ signedIn }: { signedIn: boolean }) {
   const close = React.useCallback(() => setOpen(false), []);
   useDialog(panelRef, close, mounted && open);
   useCloseOnDesktop(close, open);
+
+  // The banners above the header stay tappable. Dismissing one moves the header away from the drawer, so a tap there closes it too.
+  React.useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Node)) return;
+      if (panelRef.current?.contains(e.target) || toggleRef.current?.closest("header")?.contains(e.target)) return;
+      close();
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [open, close]);
 
   // Only creators need an account, so the guest links say so; players should never read them as a gate.
   const account = signedIn
