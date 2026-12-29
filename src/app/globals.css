@@ -163,6 +163,9 @@
 /* Set before paint by freshLookInitScript once the visitor dismissed the banner. */
 html[data-fresh-look-dismissed] .fresh-look-banner { display: none; }
 
+/* Hidden unless censusInitScript found the census open and not dismissed. */
+html:not([data-census-open]) .census-banner { display: none; }
+
 .ready-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ready); }
 
 /* Text links: muted rose, underline fades in on hover. */

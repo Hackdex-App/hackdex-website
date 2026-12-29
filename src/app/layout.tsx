@@ -6,11 +6,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { BaseRomProvider } from "@/contexts/BaseRomContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import CensusBanner from "@/components/CensusBanner";
 import NoticeBanner from "@/components/NoticeBanner";
 import AppToaster from "@/components/AppToaster";
 import MobileTabs from "@/components/MobileTabs";
 import FreshLookBanner from "@/components/FreshLookBanner";
-import { freshLookInitScript, themeInitScript } from "@/utils/initScripts";
+import { censusInitScript, freshLookInitScript, themeInitScript } from "@/utils/initScripts";
 
 /** One family. Body at full width; headings use the width axis (see `font-display` in globals.css). */
 const archivo = Archivo({
@@ -45,13 +46,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + freshLookInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + freshLookInitScript + censusInitScript }} />
       </head>
       <body
         className={`${archivo.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <AuthProvider>
           <BaseRomProvider>
+            <CensusBanner />
             <NoticeBanner />
             <Header />
             <FreshLookBanner />
