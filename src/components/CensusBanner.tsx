@@ -46,7 +46,7 @@ export default function CensusBanner() {
                   className="group rounded-[3px] font-bold text-accent-text underline decoration-current/45 underline-offset-3 transition-colors hover:decoration-current"
                 >
                   2026 Census
-                  <FiArrowUpRight aria-hidden className="ml-0.5 inline-block h-3.5 w-3.5 align-[-2px] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px motion-reduce:transition-none" />
+                  <FiArrowUpRight aria-hidden className="ml-0.5 inline-block h-3.5 w-3.5 align-[-2px] transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                 </a>
                 !
               </span>
@@ -55,7 +55,7 @@ export default function CensusBanner() {
               type="button"
               onClick={dismiss}
               aria-label="Dismiss"
-              className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-control text-text-3 transition-colors hover:bg-text/[.08] hover:text-text"
+              className="inline-flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-control text-text-3 transition-colors hover:bg-text/[.08] hover:text-text"
             >
               <FiX className="h-4 w-4" />
             </button>
