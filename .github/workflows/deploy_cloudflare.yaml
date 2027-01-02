@@ -1,10 +1,12 @@
 name: Deploy to Cloudflare Workers
 
 # Every push to main deploys to staging (once the repository variable
-# STAGING_ENABLED is "true"); publishing a GitHub release deploys to production. Each run creates the Cloudflare resources it needs if they're
-# missing, uploads the Worker secrets, builds and deploys. Settings live in the
-# GitHub Environments "staging" and "production" (docs/cloudflare.md); resource
-# names live in wrangler.jsonc.
+# STAGING_ENABLED is "true"); publishing a GitHub release migrates the production
+# database and deploys to production. Each run creates the Cloudflare resources it
+# needs if they're missing, uploads the Worker secrets, builds and deploys. Only
+# releases run migrations; to roll back, run this manually on an older tag.
+# Settings live in the GitHub Environments "staging" and "production"
+# (docs/cloudflare.md); resource names live in wrangler.jsonc.
 on:
   push:
     branches: [main]
@@ -97,11 +99,33 @@ jobs:
           done
 
       # Every secret of the GitHub Environment becomes a Worker secret, except the
-      # CI credentials (scripts/worker-secrets.mjs).
+      # CI-only ones (scripts/worker-secrets.mjs).
       - name: Prepare Worker secrets
         env:
           GITHUB_SECRETS: ${{ toJSON(secrets) }}
         run: node scripts/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json"
+
+      # Before the build, which prerenders pages from this database and fails if a
+      # column is missing. If a migration fails, the job stops and nothing is deployed.
+      # Releases only: the SUPABASE_* CI secrets point at production whatever the
+      # environment, and `db push` fails on a tag older than the database, which would
+      # block rollbacks. The inputs check leaves out workflow_call, which sees the
+      # caller's event name.
+      - name: Install the Supabase CLI
+        if: github.event_name == 'release' && inputs.environment == ''
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+
+      - name: Migrate the production database
+        if: github.event_name == 'release' && inputs.environment == ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_ID"
+          supabase db push
 
       - name: Build
         run: npx opennextjs-cloudflare build --env "$WRANGLER_ENV" --config "$WRANGLER_CONFIG"

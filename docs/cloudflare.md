@@ -23,8 +23,9 @@ The app can run on Cloudflare Workers through [OpenNext](https://opennext.js.org
 `wrangler.jsonc` declares both, and it's the only place resource names are written. Each run of `.github/workflows/deploy_cloudflare.yaml`:
 
 1. creates the environment's buckets and databases if they don't exist yet,
-2. uploads the GitHub Environment's secrets to the Worker (all of them except the Cloudflare credentials),
-3. builds with the environment's `NEXT_PUBLIC_*` values and deploys. Wrangler creates the custom domain with its DNS record and certificate.
+2. prepares the GitHub Environment's secrets for the Worker (all of them except the CI-only ones),
+3. for a release, [migrates the production database](#database-migrations),
+4. builds with the environment's `NEXT_PUBLIC_*` values and deploys, uploading the secrets with it. Wrangler creates the custom domain with its DNS record and certificate.
 
 A deploy fails if one of the secrets in `secrets.required` is missing, instead of shipping a Worker that can't reach its storage. Staging and production need separate Supabase projects; otherwise staging writes to production data. That's why staging is off until `STAGING_ENABLED` is set: production can go live first, and staging follows once it has its own database.
 
@@ -42,7 +43,7 @@ These are the only manual steps; everything else comes from the repository.
        - optional: `S3_PORT`, `S3_REGION`, `PATCH_TOKEN_SECRET`, `PATCHES_DOWNLOAD_BASE_URL`, the `RESEND_*`/`EMAIL_*` values for email, and the `DISCORD_*` values for Discord
    - **Variables:** the `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_DOMAIN`, `NEXT_PUBLIC_HACK_COVERS_DOMAIN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_DOWNLOADS_MILESTONE`, and optionally `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, see [Analytics](#analytics))
 
-   Values set at repository level apply to both environments unless an environment overrides them.
+   Values set at repository level apply to both environments unless an environment overrides them. The repository-level secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_ID` are used by CI only, to [migrate the production database](#database-migrations).
 4. Deploy staging (push to `main`, or **Actions → Deploy to Cloudflare Workers → Run workflow**), then production by publishing a release.
 
 To change a secret, change it in the GitHub Environment and redeploy. Secrets removed there stay on the Worker until you delete them with `npx wrangler secret delete <NAME> --env <environment>`.
@@ -56,6 +57,21 @@ To change a secret, change it in the GitHub Environment and redeploy. Secrets re
 Deploy through the GitHub workflow, not from a laptop. OpenNext bakes `.env`, `.env.local` and `.env.production*` files into the bundle, so a local deploy would ship your local development values.
 
 To try the Worker locally against your `.env.local`, run `npm run cf:preview`. It serves on http://localhost:8787.
+
+## Database migrations
+
+Publishing a release runs `supabase db push` against production after `npm test` and before the build, so new code and its schema changes go out together. Merging to `main` doesn't touch the database.
+
+**Every migration has to work with the previous release's code.** The old site keeps serving while the new one builds, and if the build or deploy fails it stays up on the migrated database. Add columns and tables in one release, and drop or rename the old ones in a later release, once no running code uses them.
+
+- **A migration fails:** the run stops and nothing is deployed. Migrations that ran before the failing one stay applied. Fix the failing file and publish a new release.
+- **The build or deploy fails after the migration:** re-run the failed run. Migrations that are already applied are skipped.
+- **Rolling back:** use **Actions → Deploy to Cloudflare Workers → Run workflow**, pick the older release's tag and `production`. Manual runs skip migrations, so the old code runs on the current database. Don't re-run the old release's own run: `supabase db push` fails when the database has migrations the checkout lacks.
+- **Deploying unreleased code to production:** publish a release. A manual run would deploy it without its migrations.
+
+Staging runs never migrate, because the `SUPABASE_*` CI secrets point at production. Staging needs its own migration step when it gets its own database.
+
+Vercel still builds `main` on every push. Between a merge that adds a migration and the next release, that build can fail on the missing column or table.
 
 ## Analytics
 

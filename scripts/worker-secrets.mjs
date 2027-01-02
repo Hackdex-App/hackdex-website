@@ -12,8 +12,9 @@
  *   secrets that aren't in the file stay as they were. So the GitHub Environment is
  *   the one place where a Worker secret is set or changed.
  *
- *   Left out: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, github_token, and anything
- *   starting with CI_ (a prefix for future CI-only secrets).
+ *   Left out: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SUPABASE_ACCESS_TOKEN,
+ *   SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_ID, github_token, and anything starting
+ *   with CI_ (a prefix for future CI-only secrets).
  *
  * OPTIONS
  *   <output.json>   File to write (mode 0600)
@@ -25,7 +26,14 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const CI_ONLY = new Set(["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "github_token"]);
+const CI_ONLY = new Set([
+  "CLOUDFLARE_API_TOKEN",
+  "CLOUDFLARE_ACCOUNT_ID",
+  "SUPABASE_ACCESS_TOKEN",
+  "SUPABASE_DB_PASSWORD",
+  "SUPABASE_PROJECT_ID",
+  "github_token",
+]);
 
 function usage() {
   const source = readFileSync(fileURLToPath(import.meta.url), "utf8");
