@@ -104,7 +104,7 @@ jobs:
         run: node scripts/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json"
 
       - name: Build
-        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion --env "$WRANGLER_ENV" --config "$WRANGLER_CONFIG"
+        run: npx opennextjs-cloudflare build --env "$WRANGLER_ENV" --config "$WRANGLER_CONFIG"
 
       - name: Deploy
         run: npx opennextjs-cloudflare deploy --env "$WRANGLER_ENV" --config "$WRANGLER_CONFIG" -- --secrets-file "$RUNNER_TEMP/worker-secrets.json"
