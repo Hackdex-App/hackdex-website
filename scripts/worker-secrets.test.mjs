@@ -6,6 +6,9 @@ test("CI credentials never become Worker secrets", () => {
   const picked = workerSecrets({
     CLOUDFLARE_API_TOKEN: "t",
     CLOUDFLARE_ACCOUNT_ID: "a",
+    SUPABASE_ACCESS_TOKEN: "sa",
+    SUPABASE_DB_PASSWORD: "sd",
+    SUPABASE_PROJECT_ID: "sp",
     github_token: "g",
     CI_DEPLOY_KEY: "k",
     SUPABASE_SECRET_KEY: "s",
