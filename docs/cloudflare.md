@@ -67,6 +67,13 @@ Publishing a release runs `supabase db push` against production after `npm test`
 - **A migration fails:** the run stops and nothing is deployed. Migrations that ran before the failing one stay applied. Fix the failing file and publish a new release.
 - **The build or deploy fails after the migration:** re-run the failed run. Migrations that are already applied are skipped.
 - **Rolling back:** use **Actions → Deploy to Cloudflare Workers → Run workflow**, pick the older release's tag and `production`. Manual runs skip migrations, so the old code runs on the current database. Don't re-run the old release's own run: `supabase db push` fails when the database has migrations the checkout lacks.
+  A run uses the workflow and scripts of the tag it runs on. `v2026.12.29` and older still copy the CI-only Supabase secrets to the Worker, so after rolling back to one of them, delete the copies:
+
+  ```sh
+  npx wrangler secret delete SUPABASE_ACCESS_TOKEN --env production
+  npx wrangler secret delete SUPABASE_DB_PASSWORD --env production
+  npx wrangler secret delete SUPABASE_PROJECT_ID --env production
+  ```
 - **Deploying unreleased code to production:** publish a release. A manual run would deploy it without its migrations.
 
 Staging runs never migrate, because the `SUPABASE_*` CI secrets point at production. Staging needs its own migration step when it gets its own database.
